@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Egresos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3><i class="bi bi-wallet2 me-2"></i>Egresos Operativos y Planilla</h3>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalEgreso">
+            <i class="bi bi-plus-lg me-1"></i>Registrar Egreso
+        </button>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Fecha</th>
+                    <th>Categoría</th>
+                    <th>Comprobante</th>
+                    <th>Proveedor / Empleado</th>
+                    <th>Descripción</th>
+                    <th>Monto</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="e : ${egresos}">
+                    <td th:text="${e.fechaEgreso}"></td>
+                    <td><span class="badge bg-secondary" th:text="${e.categoria.nombreCategoria}"></span></td>
+                    <td th:text="${e.numeroComprobante}"></td>
+                    <td th:text="${e.empleado != null ? e.empleado.nombreCompleto : e.proveedor}"></td>
+                    <td th:text="${e.descripcion}"></td>
+                    <td class="fw-bold text-danger" th:text="'L ' + ${#numbers.formatDecimal(e.monto, 1, 2)}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nuevo Egreso -->
+<div class="modal fade" id="modalEgreso" tabindex="-1">
+    <div class="modal-dialog">
+        <form class="modal-content" method="post" th:action="@{/egresos/guardar}" th:object="${nuevoEgreso}">
+            <div class="modal-header">
+                <h5 class="modal-title">Registrar Egreso</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2">
+                    <label class="form-label">Categoría</label>
+                    <select name="idCategoria" class="form-select" required>
+                        <option th:each="c : ${categorias}" th:value="${c.idCategoria}" th:text="${c.nombreCategoria}"></option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Empleado (Opcional, para planilla)</label>
+                    <select name="idEmpleado" class="form-select">
+                        <option value="">-- Ninguno (Proveedor externo) --</option>
+                        <option th:each="emp : ${empleados}" th:value="${emp.idEmpleado}" th:text="${emp.nombreCompleto + ' (' + emp.cargo + ')'}"></option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Proveedor</label>
+                    <input type="text" th:field="*{proveedor}" class="form-control">
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col">
+                        <label class="form-label">Fecha</label>
+                        <input type="date" th:field="*{fechaEgreso}" class="form-control" required>
+                    </div>
+                    <div class="col">
+                        <label class="form-label">Comprobante</label>
+                        <input type="text" th:field="*{numeroComprobante}" class="form-control" required>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Monto (L)</label>
+                    <input type="number" step="0.01" th:field="*{monto}" class="form-control" required>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Descripción</label>
+                    <input type="text" th:field="*{descripcion}" class="form-control" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

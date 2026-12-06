@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pagos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3><i class="bi bi-cash-coin me-2"></i>Registro de Pagos</h3>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalPago">
+            <i class="bi bi-plus-lg me-1"></i>Registrar Pago
+        </button>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Comprobante</th>
+                    <th>Recibo</th>
+                    <th>Abonado</th>
+                    <th>Monto Pagado</th>
+                    <th>Forma de Pago</th>
+                    <th>Fecha</th>
+                    <th>Observación</th>
+                    <th>Factura</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${pagos}">
+                    <td class="fw-bold" th:text="${p.numeroComprobante}"></td>
+                    <td th:text="${p.cobro.numeroRecibo}"></td>
+                    <td th:text="${p.cobro.pegue.abonado.nombreCompleto}"></td>
+                    <td class="text-success fw-bold" th:text="'L ' + ${#numbers.formatDecimal(p.montoPagado, 1, 2)}"></td>
+                    <td><span class="badge bg-secondary" th:text="${p.formaPago}"></span></td>
+                    <td th:text="${p.fechaPago}"></td>
+                    <td th:text="${p.observacion}"></td>
+                    <td>
+                        <a th:href="@{/pagos/factura/{id}(id=${p.idPago})}" class="btn btn-sm btn-outline-success">
+                            <i class="bi bi-receipt-cutoff"></i> Factura
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Registrar Pago -->
+<div class="modal fade" id="modalPago" tabindex="-1">
+    <div class="modal-dialog">
+        <form class="modal-content" method="post" th:action="@{/pagos/registrar}">
+            <div class="modal-header">
+                <h5 class="modal-title">Registrar Pago (Total o Parcial)</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2">
+                    <label class="form-label">Recibo Pendiente</label>
+                    <select name="idCobro" class="form-select" required>
+                        <option th:each="c : ${cobrosPendientes}" th:value="${c.idCobro}"
+                                th:text="${c.numeroRecibo + ' - ' + c.pegue.abonado.nombreCompleto + ' (Saldo: L ' + c.saldoPendiente + ')'}"></option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Número de Comprobante</label>
+                    <input type="text" name="numeroComprobante" class="form-control" placeholder="COMP-2026-0001" required>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col">
+                        <label class="form-label">Monto a Pagar (L)</label>
+                        <input type="number" step="0.01" name="montoPagado" class="form-control" required>
+                    </div>
+                    <div class="col">
+                        <label class="form-label">Forma de Pago</label>
+                        <select name="formaPago" class="form-select">
+                            <option th:each="f : ${formasPago}" th:value="${f}" th:text="${f}"></option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Observación</label>
+                    <input type="text" name="observacion" class="form-control">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar Pago</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
