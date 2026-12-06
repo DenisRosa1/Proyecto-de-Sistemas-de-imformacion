@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Factura de Pago')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="d-flex justify-content-between mb-3 no-print">
+                <a th:href="@{/pagos}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i>Volver a Pagos
+                </a>
+                <button onclick="window.print()" class="btn btn-success btn-sm">
+                    <i class="bi bi-printer me-1"></i>Imprimir Factura
+                </button>
+            </div>
+
+            <div class="card border shadow-sm">
+                <div class="card-header bg-success text-white text-center py-3">
+                    <h4 class="mb-0">JUNTA DE AGUA POTABLE DE CHOLUTECA</h4>
+                    <small>Choluteca, Honduras — Factura / Comprobante de Pago</small>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>N° Comprobante:</strong> <span th:text="${pago.numeroComprobante}"></span><br>
+                            <strong>Forma de Pago:</strong> <span class="badge bg-secondary" th:text="${pago.formaPago}"></span>
+                        </div>
+                        <div class="col-6 text-end">
+                            <strong>Fecha de Pago:</strong> <span th:text="${pago.fechaPago}"></span><br>
+                            <strong>Tesorero:</strong> <span th:text="${pago.usuarioTesorero.nombreCompleto}"></span>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="mb-3">
+                        <strong>Abonado:</strong> <span th:text="${pago.cobro.pegue.abonado.nombreCompleto}"></span><br>
+                        <strong>DNI:</strong> <span th:text="${pago.cobro.pegue.abonado.identidadDni}"></span><br>
+                        <strong>Código Pegue:</strong> <span th:text="${pago.cobro.pegue.codigoPegue}"></span><br>
+                        <strong>Recibo Asociado:</strong> <span th:text="${pago.cobro.numeroRecibo}"></span>
+                        (Período <span th:text="${pago.cobro.periodoMes + '/' + pago.cobro.periodoAnio}"></span>)
+                    </div>
+
+                    <table class="table table-bordered">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Detalle</th>
+                            <th class="text-end">Valor (L)</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td>Total del Recibo</td>
+                            <td class="text-end" th:text="'L ' + ${#numbers.formatDecimal(pago.cobro.totalCobro, 1, 2)}"></td>
+                        </tr>
+                        <tr class="table-success fw-bold">
+                            <td>Monto Pagado en esta Factura</td>
+                            <td class="text-end" th:text="'L ' + ${#numbers.formatDecimal(pago.montoPagado, 1, 2)}"></td>
+                        </tr>
+                        <tr>
+                            <td>Saldo Pendiente Actual</td>
+                            <td class="text-end fw-bold" th:text="'L ' + ${#numbers.formatDecimal(pago.cobro.saldoPendiente, 1, 2)}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="mt-2 small text-muted" th:if="${pago.observacion != null and !pago.observacion.isBlank()}">
+                        <strong>Observación:</strong> <span th:text="${pago.observacion}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

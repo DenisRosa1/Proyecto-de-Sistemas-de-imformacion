@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Abonados')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3><i class="bi bi-people me-2"></i>Gestión de Abonados</h3>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalAbonado">
+            <i class="bi bi-plus-lg me-1"></i>Nuevo Abonado
+        </button>
+    </div>
+
+    <form class="row g-2 mb-3" method="get" th:action="@{/abonados}">
+        <div class="col-md-4">
+            <input type="text" name="q" class="form-control" placeholder="Buscar por nombre, apellido o DNI..." th:value="${q}">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-search"></i> Buscar</button>
+            <a th:href="@{/abonados}" class="btn btn-outline-light text-dark border">Limpiar</a>
+        </div>
+    </form>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>DNI</th>
+                    <th>Nombre Completo</th>
+                    <th>Teléfono</th>
+                    <th>Barrio / Comunidad</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="a : ${abonados}">
+                    <td th:text="${a.idAbonado}"></td>
+                    <td th:text="${a.identidadDni}"></td>
+                    <td th:text="${a.nombreCompleto}"></td>
+                    <td th:text="${a.telefono}"></td>
+                    <td th:text="${a.comunidadBarrio}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${a.estadoAbonado.name() == 'ACTIVO'} ? 'bg-success' : (${a.estadoAbonado.name() == 'CORTADO'} ? 'bg-danger' : 'bg-warning text-dark')"
+                              th:text="${a.estadoAbonado}"></span>
+                    </td>
+                    <td>
+                        <a th:href="@{/pegues(idAbonado=${a.idAbonado})}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-water"></i> Pegues
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nuevo Abonado -->
+<div class="modal fade" id="modalAbonado" tabindex="-1">
+    <div class="modal-dialog">
+        <form class="modal-content" method="post" th:action="@{/abonados/guardar}" th:object="${nuevoAbonado}">
+            <div class="modal-header">
+                <h5 class="modal-title">Registrar Abonado</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2">
+                    <label class="form-label">Identidad (DNI)</label>
+                    <input type="text" th:field="*{identidadDni}" class="form-control" placeholder="0601-1990-00001" required>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col">
+                        <label class="form-label">Nombres</label>
+                        <input type="text" th:field="*{nombres}" class="form-control" required>
+                    </div>
+                    <div class="col">
+                        <label class="form-label">Apellidos</label>
+                        <input type="text" th:field="*{apellidos}" class="form-control" required>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Teléfono</label>
+                    <input type="text" th:field="*{telefono}" class="form-control">
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Barrio / Comunidad</label>
+                    <input type="text" th:field="*{comunidadBarrio}" class="form-control" required>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Dirección</label>
+                    <input type="text" th:field="*{direccion}" class="form-control" required>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Estado</label>
+                    <select th:field="*{estadoAbonado}" class="form-select">
+                        <option th:each="e : ${estados}" th:value="${e}" th:text="${e}"></option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
