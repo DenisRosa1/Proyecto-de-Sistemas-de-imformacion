@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Panel Principal')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">Panel Principal</h2>
+            <p class="text-muted mb-0">Sistema de Control de Cobros y Gestión de Agua - Choluteca</p>
+        </div>
+    </div>
+
+    <!-- VISTA EXCLUSIVA PARA ABONADO -->
+    <div sec:authorize="hasRole('ABONADO')">
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm border-start border-primary border-4">
+                    <div class="card-body">
+                        <div class="text-muted small">Mis Pegues</div>
+                        <h3 class="mb-0" th:text="${#lists.size(misPegues)}">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm border-start border-warning border-4">
+                    <div class="card-body">
+                        <div class="text-muted small">Mi Saldo Pendiente</div>
+                        <h3 class="mb-0 text-warning" th:text="'L ' + ${#numbers.formatDecimal(miSaldoPendiente, 1, 2)}">L 0.00</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm border-start border-success border-4">
+                    <div class="card-body">
+                        <div class="text-muted small">Recibos Pagados</div>
+                        <h3 class="mb-0 text-success" th:text="${recibosPagados}">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm border-start border-danger border-4">
+                    <div class="card-body">
+                        <div class="text-muted small">Recibos Pendientes</div>
+                        <h3 class="mb-0 text-danger" th:text="${recibosPendientes}">0</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-lg-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white fw-bold">
+                        <i class="bi bi-bar-chart-fill text-primary me-2"></i>Evolución de Mis Cobros por Mes
+                    </div>
+                    <div class="card-body">
+                        <canvas id="graficaAbonado" height="90"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-bold"><i class="bi bi-receipt me-2"></i>Mis Recibos</span>
+                <a th:href="@{/cobros}" class="btn btn-sm btn-outline-primary">Ver todos</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Recibo</th>
+                        <th>Pegue</th>
+                        <th>Período</th>
+                        <th>Total</th>
+                        <th>Saldo Pendiente</th>
+                        <th>Estado</th>
+                        <th>Acción</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${misCobros}">
+                        <td class="fw-bold" th:text="${c.numeroRecibo}"></td>
+                        <td th:text="${c.pegue.codigoPegue}"></td>
+                        <td th:text="${c.periodoMes + '/' + c.periodoAnio}"></td>
+                        <td th:text="'L ' + ${#numbers.formatDecimal(c.totalCobro, 1, 2)}"></td>
+                        <td class="fw-bold text-danger" th:text="'L ' + ${#numbers.formatDecimal(c.saldoPendiente, 1, 2)}"></td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${c.estadoCobro.name() == 'PAGADO'} ? 'bg-success' : (${c.estadoCobro.name() == 'PARCIAL'} ? 'bg-warning text-dark' : 'bg-danger')"
+                                  th:text="${c.estadoCobro}"></span>
+                        </td>
+                        <td>
+                            <a th:href="@{/cobros/recibo/{id}(id=${c.idCobro})}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-printer"></i> Generar Recibo
+                            </a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(misCobros)}">
+                        <td colspan="7" class="text-center text-muted py-3">No tienes cobros registrados.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- VISTA PARA ADMINISTRADOR, TESORERO Y FONTANERO -->
+    <div sec:authorize="!hasRole('ABONADO')">
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm border-start border-primary border-4">
+                    <div class="card-body">
+                        <div class="text-muted small">Total Abonados</div>
+                        <h3 class="mb-0" th:text="${totalAbonados}">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm border-start border-success border-4">
+                    <div class="card-body">
+                        <div class="text-muted small">Pegues Activos</div>
+                        <h3 class="mb-0 text-success" th:text="${peguesActivos}">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm border-start border-danger border-4">
+                    <div class="card-body">
+                        <div class="text-muted small">Pegues Cortados</div>
+                        <h3 class="mb-0 text-danger" th:text="${peguesCortados}">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm border-start border-warning border-4">
+                    <div class="card-body">
+                        <div class="text-muted small">Saldo Pendiente (L)</div>
+                        <h3 class="mb-0 text-warning" th:text="'L ' + ${#numbers.formatDecimal(saldoPendiente, 1, 2)}">L 0.00</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5>Accesos Rápidos</h5>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <a sec:authorize="hasAnyRole('ADMINISTRADOR', 'TESORERO')" th:href="@{/abonados}" class="btn btn-outline-primary">
+                        <i class="bi bi-people me-1"></i> Gestionar Abonados
+                    </a>
+                    <a sec:authorize="hasAnyRole('ADMINISTRADOR', 'TESORERO')" th:href="@{/cobros}" class="btn btn-outline-success">
+                        <i class="bi bi-receipt me-1"></i> Generar Cobros
+                    </a>
+                    <a sec:authorize="hasAnyRole('ADMINISTRADOR', 'TESORERO')" th:href="@{/pagos}" class="btn btn-outline-info">
+                        <i class="bi bi-cash-coin me-1"></i> Registrar Pagos
+                    </a>
+                    <a sec:authorize="hasAnyRole('ADMINISTRADOR', 'TESORERO', 'FONTANERO')" th:href="@{/ordenes}" class="btn btn-outline-danger">
+                        <i class="bi bi-tools me-1"></i> Órdenes de Corte (<span th:text="${ordenesPendientes}">0</span>)
+                    </a>
+                    <a sec:authorize="hasAnyRole('ADMINISTRADOR', 'TESORERO', 'FONTANERO')" th:href="@{/reportes}" class="btn btn-outline-dark">
+                        <i class="bi bi-bar-chart-line me-1"></i> Ver Reportes
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+
+<script sec:authorize="hasRole('ABONADO')" src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script sec:authorize="hasRole('ABONADO')" th:inline="javascript">
+    const labels = /*[[${graficaLabels}]]*/ [];
+    const totales = /*[[${graficaTotales}]]*/ [];
+    const saldos = /*[[${graficaSaldos}]]*/ [];
+
+    const ctx = document.getElementById('graficaAbonado');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Total Cobrado (L)',
+                        data: totales,
+                        backgroundColor: 'rgba(13, 110, 253, 0.75)',
+                        borderColor: 'rgba(13, 110, 253, 1)',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'Saldo Pendiente (L)',
+                        data: saldos,
+                        backgroundColor: 'rgba(220, 53, 69, 0.75)',
+                        borderColor: 'rgba(220, 53, 69, 1)',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    }
+</script>
+</body>
+</html>
